@@ -176,6 +176,8 @@ function StatusBar() {
   return (
     <footer className="flex h-7 shrink-0 items-center gap-4 border-t border-line bg-surface-2/60 px-3 text-xs text-muted">
       {!isTauri && <Pill tone="warn">{t('status.demo')}</Pill>}
+      {/* The app version comes from package.json; the engine reports its own. */}
+      <span className="tnum font-medium text-text-2">v{__APP_VERSION__}</span>
       <span>
         {settings.engineVersion ? t('status.engine', { version: settings.engineVersion }) : t('app.loading')}
       </span>
