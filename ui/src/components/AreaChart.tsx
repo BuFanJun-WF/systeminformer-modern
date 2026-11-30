@@ -22,6 +22,11 @@ interface Props {
   axisLabels: [string, string, string]
   /** Fills the area between the first line and the baseline. */
   filled?: boolean
+  /**
+   * Number of samples that span the full width. Until that many exist the
+   * lines grow from the right edge ("now"), so the time axis stays truthful.
+   */
+  timeWindow?: number
 }
 
 const PADDING = { top: 10, right: 12, bottom: 20, left: 58 }
@@ -102,7 +107,7 @@ const sameShape = (left: (number | null)[][], right: (number | null)[][]) =>
  * A canvas chart of one or more series over time. New samples ease in, so the
  * lines glide instead of jumping once per refresh.
  */
-export function AreaChart({ series, max, niceMax = niceCeiling, format, height = 150, axisLabels, filled = false }: Props) {
+export function AreaChart({ series, max, niceMax = niceCeiling, format, height = 150, axisLabels, filled = false, timeWindow }: Props) {
   const t = useT()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState({ width: 0, height })
@@ -113,6 +118,16 @@ export function AreaChart({ series, max, niceMax = niceCeiling, format, height =
   const length = Math.max(0, ...series.map((item) => item.values.length))
   const upper = max ?? niceMax(Math.max(0, ...series.flatMap((item) => item.values.map((v) => v ?? 0))))
   const [labelStart, labelMiddle, labelEnd] = axisLabels
+
+  // The x axis always spans `windowSize` samples; with fewer, the newest sample
+  // sits at the right edge and the empty past stays empty.
+  const windowSize = Math.max(timeWindow ?? 1, length)
+  const offset = windowSize - length
+  const sampleX = (at: number) => (at + offset) / Math.max(1, windowSize - 1)
+
+  // The sample under the pointer, or null over the not yet sampled past.
+  const hoverSample = hoverX === null || length < 2 ? null : Math.round(hoverX * (windowSize - 1)) - offset
+  const hoverIndex = hoverSample !== null && hoverSample >= 0 && hoverSample < length ? hoverSample : null
 
   useEffect(() => {
     const element = canvasRef.current?.parentElement
@@ -141,6 +156,8 @@ export function AreaChart({ series, max, niceMax = niceCeiling, format, height =
     const textColor = cssColor('var(--muted)')
     const colors = series.map((item) => cssColor(item.color))
 
+    // `hover` is the hovered sample index, or null when the pointer is over
+    // the part of the axis that has no samples yet (or outside the plot).
     const draw = (values: (number | null)[][], hover: number | null) => {
       context.clearRect(0, 0, size.width, size.height)
       context.font = FONT
@@ -173,7 +190,7 @@ export function AreaChart({ series, max, niceMax = niceCeiling, format, height =
 
       values.forEach((row, index) => {
         const points = row.map((value, at) => ({
-          x: PADDING.left + (plotWidth * at) / Math.max(1, row.length - 1),
+          x: PADDING.left + plotWidth * sampleX(at),
           // Clamped: while a new sample eases in, an outgoing one may still be above the new maximum.
           y: Math.max(PADDING.top, Math.min(PADDING.top + plotHeight, PADDING.top + plotHeight * (1 - (value ?? 0) / upper))),
         }))
@@ -207,7 +224,7 @@ export function AreaChart({ series, max, niceMax = niceCeiling, format, height =
       // Crosshair with a dot on every series at the hovered sample.
       if (hover === null || length < 2) return
 
-      const x = PADDING.left + plotWidth * hover
+      const x = PADDING.left + plotWidth * sampleX(hover)
       context.strokeStyle = lineColor
       context.lineWidth = 1
       context.beginPath()
@@ -216,7 +233,7 @@ export function AreaChart({ series, max, niceMax = niceCeiling, format, height =
       context.stroke()
 
       values.forEach((row, index) => {
-        const value = row[Math.round(hover * (row.length - 1))]
+        const value = row[hover]
         if (value === null || value === undefined) return
 
         context.fillStyle = colors[index]
@@ -231,7 +248,7 @@ export function AreaChart({ series, max, niceMax = niceCeiling, format, height =
     const animate = from && sameShape(from, target) && !reduceMotion()
 
     if (!animate) {
-      draw(target, hoverX)
+      draw(target, hoverIndex)
       displayed.current = target
       return
     }
@@ -252,16 +269,15 @@ export function AreaChart({ series, max, niceMax = niceCeiling, format, height =
       )
 
       displayed.current = current
-      draw(current, hoverX)
+      draw(current, hoverIndex)
 
       if (progress < 1) frame = requestAnimationFrame(step)
     }
 
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [series, upper, size, filled, format, niceMax, hoverX, length, labelStart, labelMiddle, labelEnd])
+  }, [series, upper, size, filled, format, niceMax, hoverIndex, length, windowSize, offset, labelStart, labelMiddle, labelEnd])
 
-  const hoverIndex = hoverX === null || length < 2 ? null : Math.round(hoverX * (length - 1))
   const plotWidth = size.width - PADDING.left - PADDING.right
 
   return (
@@ -276,10 +292,10 @@ export function AreaChart({ series, max, niceMax = niceCeiling, format, height =
       onMouseLeave={() => setHoverX(null)}
     >
       <canvas ref={canvasRef} className="block size-full" />
-      {hoverIndex !== null && hoverX !== null && (
+      {hoverIndex !== null && (
         <div
           className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs shadow-card"
-          style={{ left: PADDING.left + hoverX * plotWidth, top: 0 }}
+          style={{ left: PADDING.left + plotWidth * sampleX(hoverIndex), top: 0 }}
         >
           {series.map((item) => {
             const value = item.values[hoverIndex]

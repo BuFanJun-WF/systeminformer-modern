@@ -27,7 +27,7 @@ const NAMES = [
   'OneDrive.exe', 'photoshop.exe', 'ollama.exe', 'docker.exe', 'vmmem', 'spoolsv.exe',
 ]
 
-const USERS = [null, 'DESKTOP\\FanWa', 'NT AUTHORITY\\SYSTEM', 'NT AUTHORITY\\LOCAL SERVICE', 'NT SERVICE\\W32Time']
+const USERS = [null, 'DESKTOP\\jdoe', 'NT AUTHORITY\\SYSTEM', 'NT AUTHORITY\\LOCAL SERVICE', 'NT SERVICE\\W32Time']
 const SERVICES = [
   ['W32Time', 'Windows Time'], ['Spooler', 'Print Spooler'], ['WSearch', 'Windows Search'],
   ['AudioSrv', 'Windows Audio'], ['BITS', 'Background Intelligent Transfer Service'],

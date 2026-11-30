@@ -146,7 +146,7 @@ export function OverviewView({ onOpenProcess }: { onOpenProcess: (pid: number) =
             />
           </ChartHeader>
           <div className="px-2 pb-2">
-            <AreaChart series={cpuSeries} max={1} format={percent} height={170} axisLabels={axisLabels} filled />
+            <AreaChart series={cpuSeries} max={1} format={percent} height={170} axisLabels={axisLabels} filled timeWindow={HISTORY} />
           </div>
         </Card>
 
@@ -155,7 +155,7 @@ export function OverviewView({ onOpenProcess }: { onOpenProcess: (pid: number) =
             <Legend items={[{ name: t('overview.memory'), color: 'var(--chart-memory)', value: percent(usedFraction ?? 0) }]} />
           </ChartHeader>
           <div className="px-2 pb-2">
-            <AreaChart series={memorySeries} max={1} format={percent} height={170} axisLabels={axisLabels} filled />
+            <AreaChart series={memorySeries} max={1} format={percent} height={170} axisLabels={axisLabels} filled timeWindow={HISTORY} />
           </div>
         </Card>
       </div>
@@ -171,7 +171,7 @@ export function OverviewView({ onOpenProcess }: { onOpenProcess: (pid: number) =
             />
           </ChartHeader>
           <div className="px-2 pb-2">
-            <AreaChart series={diskSeries} format={bytes} niceMax={niceBytes} height={140} axisLabels={axisLabels} />
+            <AreaChart series={diskSeries} format={bytes} niceMax={niceBytes} height={140} axisLabels={axisLabels} timeWindow={HISTORY} />
           </div>
         </Card>
 

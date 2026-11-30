@@ -4,13 +4,15 @@
 **引擎不动,界面重写**。数据采集仍然由 System Informer 自己的 C 引擎(phlib)完成,界面换成一个
 Tauri + Web 应用,并原生支持中文和英文。
 
-| 概览(浅色,Windows 11 Mica 背景) | 概览(深色) |
+| 概览(浅色) | 概览(深色) |
 | --- | --- |
 | ![overview-light](docs/screenshots/overview-light.png) | ![overview-dark](docs/screenshots/overview-dark.png) |
 
 | 进程 | 服务 | 网络 |
 | --- | --- | --- |
 | ![processes](docs/screenshots/processes.png) | ![services](docs/screenshots/services.png) | ![network](docs/screenshots/network.png) |
+
+截图来自界面的演示模式(模拟数据),所以不含任何真实机器上的信息。
 
 ## 为什么这样做
 
