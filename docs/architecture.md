@@ -93,6 +93,8 @@
 | `scripts/engine-crash-probe.py` | 循环调用某函数,崩溃时打印出错模块、偏移和调用栈,用 MAP 文件解析符号 |
 | `scripts/cdp.mjs` | 通过 WebView2 远程调试端口在运行中的应用里执行 JS、截图、采集控制台 |
 | `scripts/backdrop-report.ps1` | 读取窗口的 DWM 背景类型并截图 |
+| `scripts/capture-window.ps1` | 把应用窗口渲染成 PNG(窗口被遮挡也能截) |
+| `scripts/install-smoke.ps1` | 静默安装 NSIS 安装包、列出装了哪些文件,加 `-Uninstall` 卸载(只装到当前用户) |
 | `scripts/last-crash.ps1` | 从事件日志读最近的应用崩溃记录 |
 
 启用远程调试:`set WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222` 后
