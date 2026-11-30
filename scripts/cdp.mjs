@@ -46,19 +46,35 @@ if (command === 'eval') {
   const reply = await send('Runtime.evaluate', { expression: argument, returnByValue: true, awaitPromise: true })
   console.log(JSON.stringify(reply.result?.result?.value ?? reply, null, 2))
 } else if (command === 'console') {
-  // Prints console output and uncaught errors for a few seconds.
+  // Prints console output and uncaught errors for a few seconds. Enabling the
+  // Runtime domain replays earlier messages, so only those produced after this
+  // point in time are reported.
+  const startedAt = Date.now() / 1000
   const entries = []
   const collect = (event) => {
     const message = JSON.parse(event.data)
+    let timestamp
+    let text
+
     if (message.method === 'Runtime.consoleAPICalled') {
-      entries.push(`[${message.params.type}] ` + message.params.args.map((arg) => arg.value ?? arg.description).join(' '))
+      timestamp = message.params.timestamp
+      text = `[${message.params.type}] ` + message.params.args.map((arg) => arg.value ?? arg.description).join(' ')
     } else if (message.method === 'Runtime.exceptionThrown') {
-      entries.push('[exception] ' + (message.params.exceptionDetails.exception?.description ?? message.params.exceptionDetails.text))
+      timestamp = message.params.exceptionDetails.timestamp
+      text = '[exception] ' + (message.params.exceptionDetails.exception?.description ?? message.params.exceptionDetails.text)
     } else if (message.method === 'Log.entryAdded') {
-      entries.push(`[${message.params.entry.level}] ${message.params.entry.text}`)
+      timestamp = message.params.entry.timestamp
+      text = `[${message.params.entry.level}] ${message.params.entry.text}`
+    } else {
+      return
     }
+
+    if (timestamp === undefined || timestamp >= startedAt - 0.05) entries.push(text)
   }
   socket.addEventListener('message', collect)
+  // Replayed messages carry the time of replay, so clear the buffer instead of
+  // filtering by time: whatever shows up now was produced during this window.
+  await send('Runtime.discardConsoleEntries')
   await send('Runtime.enable')
   await send('Log.enable')
   await new Promise((resolve) => setTimeout(resolve, Number(argument) * 1000))

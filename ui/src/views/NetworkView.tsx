@@ -20,8 +20,10 @@ type Filter = 'all' | 'tcp' | 'udp' | 'listening'
 /** Connections change less often than process counters. */
 const NETWORK_INTERVAL_MS = 2000
 
+// The owning process is part of the key: one UDP endpoint is often bound by
+// many processes at once (mDNS 5353), and those are different rows.
 const connectionKey = (connection: Connection) =>
-  `${connection.protocol}|${connection.family}|${connection.localAddress}:${connection.localPort}|${connection.remoteAddress ?? ''}:${connection.remotePort}`
+  `${connection.protocol}|${connection.family}|${connection.localAddress}:${connection.localPort}|${connection.remoteAddress ?? ''}:${connection.remotePort}|${connection.processId}`
 
 export function NetworkView() {
   const t = useT()
@@ -123,7 +125,7 @@ export function NetworkView() {
         id: 'state',
         title: t('network.state'),
         width: 124,
-        minWidth: 880,
+        minWidth: 660,
         sortValue: (connection) => connection.state,
         render: (connection) =>
           connection.protocol === 'udp' ? (
@@ -216,7 +218,7 @@ export function NetworkView() {
             columns={columns}
             rows={rows}
             rowKey={connectionKey}
-            initialSort={{ key: 'state', direction: 'desc' }}
+            initialSort={{ key: 'protocol', direction: 'asc' }}
             rowHeight={28}
             selectedKey={selectedKey}
             scrollToKey={selectedKey}

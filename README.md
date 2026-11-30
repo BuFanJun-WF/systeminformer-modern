@@ -74,7 +74,7 @@ npm run dev
 | `npm run dev` | 开发模式(热更新) |
 | `npm run build` | 发布构建,在 `src-tauri/target/release/bundle/` 生成安装包 |
 | `npm run engine` | 只重新编译引擎 |
-| `npm test` | Rust 测试(需要先编译引擎) |
+| `npm test` | Rust 测试(需要先编译引擎)和前端单元测试 |
 | `npm run typecheck` | 前端类型检查 |
 | `npm --prefix ui run dev` | 只在浏览器里启动界面(没有引擎时使用模拟数据) |
 

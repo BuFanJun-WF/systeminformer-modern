@@ -29,9 +29,19 @@ function useProcessQuery<T>(pid: number | null, fetcher: (pid: number) => Promis
   return polling.data && polling.data.pid === pid ? polling.data.value : null
 }
 
+// Column layouts of the thread and module lists. They share the row grid and
+// the header, and are sized for the 420px details panel: the fixed columns
+// (IDs, numbers) are only as wide as their values, and the names get the rest.
+// English labels are the widest; "Deferred ready" (state) and
+// "Dispatch interrupt" (wait reason) each fit their column with room to spare,
+// as do a 7-digit thread ID and the "Priority" / "CPU time" headers.
+const THREAD_COLUMNS = '48px minmax(0,1fr) minmax(0,1.25fr) 42px 58px'
+const MODULE_COLUMNS = 'minmax(0,1fr) 72px 108px'
+const LIST_GRID = 'grid gap-1.5 px-2'
+
 function HeaderRow({ cells, template }: { cells: ReactNode[]; template: string }) {
   return (
-    <div className="grid gap-2 border-b border-line bg-surface-2 px-2.5 py-1.5 text-muted" style={{ gridTemplateColumns: template }}>
+    <div className={`${LIST_GRID} border-b border-line bg-surface-2 py-1.5 text-muted`} style={{ gridTemplateColumns: template }}>
       {cells.map((cell, index) => (
         <span key={index} className="truncate">
           {cell}
@@ -80,7 +90,7 @@ export function ProcessDetails({ process, onClose, onEnd, onSuspend, onResume, o
 
   if (!process) {
     return (
-      <aside className="flex w-[340px] shrink-0 items-center justify-center border-l border-line bg-surface/60">
+      <aside className="flex w-[420px] shrink-0 items-center justify-center border-l border-line bg-surface/60">
         <EmptyState icon={<MousePointerClick className="size-7 opacity-50" />}>{t('processes.selectHint')}</EmptyState>
       </aside>
     )
@@ -98,7 +108,7 @@ export function ProcessDetails({ process, onClose, onEnd, onSuspend, onResume, o
   }))
 
   return (
-    <aside className="flex w-[360px] shrink-0 flex-col border-l border-line bg-surface/70">
+    <aside className="flex w-[420px] shrink-0 flex-col border-l border-line bg-surface/70">
       <header className="flex items-start gap-3 px-4 pt-4">
         <Avatar name={process.name} size={36} />
         <div className="min-w-0 flex-1">
@@ -215,25 +225,25 @@ export function ProcessDetails({ process, onClose, onEnd, onSuspend, onResume, o
           </SectionTitle>
           <div className="mt-2 overflow-hidden rounded-lg border border-line text-xs">
             <HeaderRow
-              template="72px minmax(0,1fr) minmax(0,1fr) 56px 84px"
+              template={THREAD_COLUMNS}
               cells={[t('processes.tid'), t('processes.state'), t('processes.waitReason'), t('processes.priority'), t('processes.cpuTime')]}
             />
             <div className="max-h-64 overflow-y-auto">
               {(threads ?? []).slice(0, MAX_ROWS).map((thread) => (
                 <div
                   key={thread.tid}
-                  className="grid gap-2 border-b border-line px-2.5 py-1.5 text-text-2 last:border-0 hover:bg-hover"
-                  style={{ gridTemplateColumns: '72px minmax(0,1fr) minmax(0,1fr) 56px 84px' }}
+                  className={`${LIST_GRID} border-b border-line py-1.5 text-text-2 last:border-0 hover:bg-hover`}
+                  style={{ gridTemplateColumns: THREAD_COLUMNS }}
                 >
                   <span className="tnum">{thread.tid}</span>
                   <span className="truncate">{threadStateLabel(thread.state, t)}</span>
                   <span className="truncate">{thread.state === 5 ? waitReasonLabel(thread.waitReason, t) : ''}</span>
-                  <span className="tnum">{thread.priority}</span>
-                  <span className="tnum">{formatSeconds(thread.kernelSeconds + thread.userSeconds)}</span>
+                  <span className="tnum text-right">{thread.priority}</span>
+                  <span className="tnum text-right">{formatSeconds(thread.kernelSeconds + thread.userSeconds)}</span>
                 </div>
               ))}
               {threads && threads.length > MAX_ROWS && (
-                <div className="px-2.5 py-1.5 text-muted">… +{threads.length - MAX_ROWS}</div>
+                <div className="px-2 py-1.5 text-muted">… +{threads.length - MAX_ROWS}</div>
               )}
             </div>
           </div>
@@ -246,7 +256,7 @@ export function ProcessDetails({ process, onClose, onEnd, onSuspend, onResume, o
           </SectionTitle>
           <div className="mt-2 overflow-hidden rounded-lg border border-line text-xs">
             <HeaderRow
-              template="minmax(0,1.4fr) 84px 118px"
+              template={MODULE_COLUMNS}
               cells={[t('processes.module'), t('processes.size'), t('processes.baseAddress')]}
             />
             <div className="max-h-64 overflow-y-auto">
@@ -254,16 +264,16 @@ export function ProcessDetails({ process, onClose, onEnd, onSuspend, onResume, o
                 <div
                   key={`${module.baseAddress}-${index}`}
                   title={module.fileName ?? undefined}
-                  className="grid gap-2 border-b border-line px-2.5 py-1.5 text-text-2 last:border-0 hover:bg-hover"
-                  style={{ gridTemplateColumns: 'minmax(0,1.4fr) 84px 118px' }}
+                  className={`${LIST_GRID} border-b border-line py-1.5 text-text-2 last:border-0 hover:bg-hover`}
+                  style={{ gridTemplateColumns: MODULE_COLUMNS }}
                 >
                   <span className="truncate text-text">{module.name}</span>
-                  <span className="tnum">{formatBytes(module.size)}</span>
-                  <span className="truncate font-mono">{module.baseAddress}</span>
+                  <span className="tnum text-right">{formatBytes(module.size)}</span>
+                  <span className="truncate text-right font-mono">{module.baseAddress}</span>
                 </div>
               ))}
               {modules && modules.length > MAX_ROWS && (
-                <div className="px-2.5 py-1.5 text-muted">… +{modules.length - MAX_ROWS}</div>
+                <div className="px-2 py-1.5 text-muted">… +{modules.length - MAX_ROWS}</div>
               )}
             </div>
           </div>

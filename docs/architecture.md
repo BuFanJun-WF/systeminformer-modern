@@ -71,7 +71,10 @@
 - `types.ts` 与引擎的 JSON 一一对应;`api.ts` 在没有 Tauri 的浏览器里自动改用 `mock.ts`
   的模拟数据,所以界面可以脱离引擎预览和调试。
 - 表格(`components/DataTable.tsx`)用 `@tanstack/react-virtual` 只渲染可见行;列可以声明
-  `minWidth`,窗口变窄(例如详情面板打开)时自动隐藏次要列。
+  `minWidth`,窗口变窄(例如详情面板打开)时自动隐藏次要列。排序作用于所有列,隐藏列不影响顺序。
+- 表格每一行的 React key 由 `components/rowKeys.ts` 保证唯一。真实数据里会有多行返回同一个 key
+  (很多进程同时绑定 UDP 5353 端口),重复的 key 会让 React 复制、残留行,表现为行叠在一起。
+- 纯逻辑(行 key、排序)放在不依赖 React 的模块里,用 vitest 测试(`npm --prefix ui test`)。
 - 每个视图用 `usePolling` 轮询,窗口隐藏时降到 5 秒一次,请求不会重叠。
 - 文案全部在 `i18n/zh-CN.ts`(键的主表)和 `i18n/en.ts`,类型系统保证两边键一致。
 - 主题是 `index.css` 里的一组 CSS 变量,`<html>` 上的 `dark` 和 `backdrop` 两个类切换

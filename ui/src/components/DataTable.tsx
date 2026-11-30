@@ -4,6 +4,8 @@ import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 
 import { LOCALE } from '../i18n'
 import { useSettings } from '../settings'
+import { uniqueRowKeys } from './rowKeys'
+import { sortRows, type SortState } from './tableSorting'
 
 export interface Column<T> {
   id: string
@@ -16,11 +18,6 @@ export interface Column<T> {
   sortValue?: (row: T) => number | string | null
   /** Only shown while the table is at least this wide (in pixels). */
   minWidth?: number
-}
-
-export interface SortState {
-  key: string
-  direction: 'asc' | 'desc'
 }
 
 interface Props<T> {
@@ -36,47 +33,6 @@ interface Props<T> {
   onRowContextMenu?: (row: T, event: MouseEvent) => void
   emptyState?: ReactNode
   ariaLabel: string
-}
-
-const collators = new Map<string, Intl.Collator>()
-
-function collator(locale: string): Intl.Collator {
-  let instance = collators.get(locale)
-
-  if (!instance) {
-    instance = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' })
-    collators.set(locale, instance)
-  }
-
-  return instance
-}
-
-/** Sorts rows by a column. Nulls always sort last and equal keys keep their order. */
-export function sortRows<T>(rows: T[], columns: Column<T>[], sort: SortState, locale: string): T[] {
-  const column = columns.find((item) => item.id === sort.key)
-
-  if (!column?.sortValue) return rows
-
-  const value = column.sortValue
-  const text = collator(locale)
-  const sign = sort.direction === 'asc' ? 1 : -1
-
-  return rows
-    .map((row, index) => ({ row, index }))
-    .sort((left, right) => {
-      const a = value(left.row)
-      const b = value(right.row)
-
-      if (a === b) return left.index - right.index
-      if (a === null) return 1
-      if (b === null) return -1
-
-      const order =
-        typeof a === 'number' && typeof b === 'number' ? a - b : text.compare(String(a), String(b))
-
-      return order * sign || left.index - right.index
-    })
-    .map((entry) => entry.row)
 }
 
 function SortIcon({ state }: { state: 'none' | 'asc' | 'desc' }) {
@@ -127,8 +83,18 @@ export function DataTable<T>({
   )
 
   const sorted = useMemo(
-    () => sortRows(rows, visible, sort, LOCALE[language]),
-    [rows, visible, sort, language],
+    // Sorted over every column, visible or not: hiding a column in a narrow
+    // window must not silently change the order of the rows.
+    () => sortRows(rows, columns, sort, LOCALE[language]),
+    [rows, columns, sort, language],
+  )
+
+  // Keys must be unique per row, whatever the view returns (see rowKeys.ts).
+  const keyed = useMemo(
+    () => uniqueRowKeys(sorted, rowKey),
+    // rowKey is usually an inline function, so this is recomputed per render;
+    // it is a linear pass over rows already being rendered.
+    [sorted, rowKey],
   )
 
   const virtualizer = useVirtualizer({
@@ -159,7 +125,7 @@ export function DataTable<T>({
   useEffect(() => {
     if (scrollToKey === null || scrollToKey === undefined) return
 
-    const index = sorted.findIndex((row) => rowKey(row) === scrollToKey)
+    const index = keyed.findIndex((entry) => entry.base === String(scrollToKey))
     if (index >= 0) virtualizer.scrollToIndex(index, { align: 'auto' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scrollToKey])
@@ -199,9 +165,8 @@ export function DataTable<T>({
         ) : (
           <div style={{ position: 'relative', height: virtualizer.getTotalSize() }}>
             {virtualizer.getVirtualItems().map((item) => {
-              const row = sorted[item.index]
-              const key = rowKey(row)
-              const selected = key === selectedKey
+              const { row, base, key } = keyed[item.index]
+              const selected = base === String(selectedKey)
 
               return (
                 <div

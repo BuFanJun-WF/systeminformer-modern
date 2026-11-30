@@ -1,6 +1,6 @@
 [package]
 name = "systeminformer-modern"
-version = "0.1.0"
+version = "0.1.1"
 description = "Modern front-end for System Informer: a Tauri shell driving the si_engine DLL"
 edition = "2021"
 license = "MIT"
