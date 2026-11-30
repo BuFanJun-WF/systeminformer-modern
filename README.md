@@ -42,6 +42,15 @@ Tauri + Web 应用,并原生支持中文和英文。
 
 ## 快速开始
 
+### 只想使用
+
+到 [Releases](https://github.com/BuFanJun-WF/systeminformer-modern/releases) 下载安装包。推荐
+`System.Informer.Modern_0.1.0_x64-setup.exe`:安装界面为中文 / 英文,安装到当前用户,不需要管理员权限。
+安装包没有数字签名,Windows 可能提示"已保护你的电脑",点"更多信息"再点"仍要运行"即可。要查看系统进程的
+完整信息、结束其他用户的进程或控制服务,请以管理员身份运行(右键快捷方式 → 属性 → 高级)。
+
+### 从源码构建
+
 需要 64 位 Windows 10/11,以及:
 
 - Visual Studio 2022 或更新版本,带"使用 C++ 的桌面开发"工作负载(自带 CMake 和 Ninja)
