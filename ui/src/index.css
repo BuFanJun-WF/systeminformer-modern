@@ -1,0 +1,175 @@
+@import 'tailwindcss';
+
+/* `dark` is a class on <html>, set from the user's theme choice (or the OS). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Colors live in plain custom properties so that switching the
+ * theme is one class toggle, and the system backdrop (Mica) only has to adjust
+ * the base and surface colors.
+ */
+:root {
+  --font:
+    'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Microsoft YaHei UI',
+    'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --font-mono: 'Cascadia Mono', 'Consolas', 'SFMono-Regular', ui-monospace, monospace;
+
+  --bg: #f2f4f8;
+  --surface: #ffffff;
+  --surface-2: #f6f7fa;
+  --surface-hover: rgba(15, 23, 42, 0.05);
+  --surface-active: rgba(79, 99, 230, 0.1);
+  --line: rgba(15, 23, 42, 0.09);
+  --line-strong: rgba(15, 23, 42, 0.16);
+  --text: #121826;
+  --text-2: #3d4759;
+  --muted: #6b7588;
+  --accent: #4f63e6;
+  --accent-text: #3f51d6;
+  --accent-soft: rgba(79, 99, 230, 0.12);
+  --ok: #15803d;
+  --ok-soft: rgba(21, 128, 61, 0.12);
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.12);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.12);
+  --info: #0369a1;
+  --info-soft: rgba(3, 105, 161, 0.12);
+  --chart-cpu: #4f63e6;
+  --chart-memory: #8b5cf6;
+  --chart-read: #0ea5a4;
+  --chart-write: #f59e0b;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.05);
+  --selection: var(--accent);
+}
+
+.dark {
+  --bg: #16181d;
+  --surface: #1e2128;
+  --surface-2: #242830;
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --surface-active: rgba(125, 145, 255, 0.14);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --text: #e7e9ef;
+  --text-2: #c0c5d1;
+  --muted: #8b93a6;
+  --accent: #7d91ff;
+  --accent-text: #a3b0ff;
+  --accent-soft: rgba(125, 145, 255, 0.16);
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.14);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --chart-cpu: #7d91ff;
+  --chart-memory: #c084fc;
+  --chart-read: #2dd4bf;
+  --chart-write: #fbbf24;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+/*
+ * With a system backdrop (Mica on Windows 11, Acrylic on Windows 10) the webview
+ * is transparent: the base color disappears and surfaces become translucent so
+ * the backdrop shows through. Surface colors still carry enough opacity to keep
+ * text contrast where it matters (tables, panels).
+ */
+html.backdrop body {
+  background: transparent;
+}
+html.backdrop:not(.dark) {
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-2: rgba(255, 255, 255, 0.42);
+  --line: rgba(15, 23, 42, 0.07);
+}
+html.backdrop.dark {
+  --surface: rgba(36, 39, 47, 0.66);
+  --surface-2: rgba(255, 255, 255, 0.035);
+  --line: rgba(255, 255, 255, 0.07);
+}
+
+@theme inline {
+  --font-sans: var(--font);
+  --font-mono: var(--font-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-hover: var(--surface-hover);
+  --color-active: var(--surface-active);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --shadow-card: var(--shadow);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Numeric columns must not jitter while values change. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--selection) 30%, transparent);
+}
+
+/* Thin, theme-aware scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

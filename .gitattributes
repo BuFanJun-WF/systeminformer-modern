@@ -1,0 +1,15 @@
+# Text files use each platform's native line endings, except Windows scripts.
+* text=auto
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Windows C sources: keep them checkable on any platform.
+*.c text
+*.h text
+
+*.png binary
+*.ico binary
+*.icns binary
+*.dll binary
+*.lib binary
+*.exe binary

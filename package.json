@@ -1,0 +1,19 @@
+{
+  "name": "systeminformer-modern",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Modern front-end for System Informer: a Tauri shell over the si_engine DLL.",
+  "scripts": {
+    "engine": "node scripts/ensure-engine.mjs --force",
+    "icon": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icon.ps1 && tauri icon app-icon.png",
+    "dev": "node scripts/ensure-engine.mjs && tauri dev",
+    "build": "node scripts/ensure-engine.mjs && tauri build",
+    "tauri": "tauri",
+    "ui": "npm --prefix ui run",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "typecheck": "npm --prefix ui run typecheck"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

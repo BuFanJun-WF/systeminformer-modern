@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions of the main window: Tauri core IPC only. All system access goes through the engine commands in src/commands.rs.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

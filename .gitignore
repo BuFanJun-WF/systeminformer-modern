@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+ui/dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Build output of the C engine. scripts/build-engine.cmd compiles the engine and
+# copies the DLL to src-tauri/resources, which the Tauri shell loads and bundles.
+build/
+src-tauri/resources/
+
+# Logs and scratch files
+*.log
+window-shot.png
+.playwright-mcp/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

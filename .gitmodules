@@ -1,0 +1,4 @@
+[submodule "third_party/systeminformer"]
+	path = third_party/systeminformer
+	url = https://github.com/BuFanJun-WF/systeminformer.git
+	branch = master
