@@ -30,6 +30,7 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "BuFanJun-WF",
     "targets": ["nsis", "msi"],
     "icon": [
       "icons/32x32.png",
